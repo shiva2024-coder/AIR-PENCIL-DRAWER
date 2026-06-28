@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Air Pencil Drawer ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-inner">
+    <div class="splash-icon">✏️</div>
+    <h1>AI Air Pencil Drawer</h1>
+    <p>Draw in the air using your hand — no touch needed</p>
+    <button id="startBtn">📷 Start Camera</button>
+    <div class="splash-gestures">
+      <span>☝️ Index = Draw</span>
+      <span>✌️ Peace = Pause</span>
+      <span>👊 Fist = Clear</span>
+      <span>🤟 Rock = Undo</span>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+
+  <!-- ===== LEFT SIDEBAR ===== -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">✏️ <span>AirDraw</span></div>
+
+    <!-- Brush Mode -->
+    <div class="sidebar-section">
+      <div class="section-title">Brush Mode</div>
+      <div class="brush-grid">
+        <button class="brush-btn active" data-mode="pen"     title="Smooth Pen">🖊️<span>Pen</span></button>
+        <button class="brush-btn"        data-mode="neon"    title="Neon Glow">💡<span>Neon</span></button>
+        <button class="brush-btn"        data-mode="spray"   title="Spray Paint">🎨<span>Spray</span></button>
+        <button class="brush-btn"        data-mode="rainbow" title="Rainbow">🌈<span>Rainbow</span></button>
+        <button class="brush-btn"        data-mode="calligraphy" title="Calligraphy">🖋️<span>Calli</span></button>
+        <button class="brush-btn"        data-mode="stars"   title="Star Particles">⭐<span>Stars</span></button>
+      </div>
+    </div>
+
+    <!-- Color Palette -->
+    <div class="sidebar-section">
+      <div class="section-title">Color</div>
+      <div class="color-grid">
+        <button class="color-btn active" style="background:#4FC3F7" data-color="#4FC3F7"></button>
+        <button class="color-btn" style="background:#EF5350" data-color="#EF5350"></button>
+        <button class="color-btn" style="background:#66BB6A" data-color="#66BB6A"></button>
+        <button class="color-btn" style="background:#FFA726" data-color="#FFA726"></button>
+        <button class="color-btn" style="background:#AB47BC" data-color="#AB47BC"></button>
+        <button class="color-btn" style="background:#FFFFFF" data-color="#FFFFFF"></button>
+        <button class="color-btn" style="background:#FF80AB" data-color="#FF80AB"></button>
+        <button class="color-btn" style="background:#00E5FF" data-color="#00E5FF"></button>
+        <button class="color-btn" style="background:#FFEB3B" data-color="#FFEB3B"></button>
+        <button class="color-btn" style="background:#FF6D00" data-color="#FF6D00"></button>
+        <button class="color-btn" style="background:#1DE9B6" data-color="#1DE9B6"></button>
+        <button class="color-btn eraser-btn" data-color="eraser" title="Eraser">🧹</button>
+      </div>
+      <div class="custom-color-row">
+        <label class="section-title" for="customColor">Custom</label>
+        <input type="color" id="customColor" value="#4FC3F7"/>
+      </div>
+    </div>
+
+    <!-- Brush Size -->
+    <div class="sidebar-section">
+      <div class="section-title">Size — <span id="sizeVal">6</span>px</div>
+      <input type="range" id="sizeSlider" min="2" max="40" value="6" class="size-slider"/>
+      <div class="size-presets">
+        <button class="size-preset" data-size="3">XS</button>
+        <button class="size-preset" data-size="6">S</button>
+        <button class="size-preset active" data-size="10">M</button>
+        <button class="size-preset" data-size="18">L</button>
+        <button class="size-preset" data-size="30">XL</button>
+      </div>
+    </div>
+
+    <!-- Opacity -->
+    <div class="sidebar-section">
+      <div class="section-title">Opacity — <span id="opacityVal">100</span>%</div>
+      <input type="range" id="opacitySlider" min="10" max="100" value="100" class="size-slider"/>
+    </div>
+
+    <!-- Background -->
+    <div class="sidebar-section">
+      <div class="section-title">Background</div>
+      <div class="bg-grid">
+        <button class="bg-btn active" data-bg="dark"      style="background:#111827">Dark</button>
+        <button class="bg-btn"        data-bg="light"     style="background:#f9fafb;color:#333">Light</button>
+        <button class="bg-btn"        data-bg="midnight"  style="background:#0d0221">Midnight</button>
+        <button class="bg-btn"        data-bg="forest"    style="background:#0a1f0a">Forest</button>
+        <button class="bg-btn"        data-bg="ocean"     style="background:#001a33">Ocean</button>
+        <button class="bg-btn"        data-bg="gradient"  style="background:linear-gradient(135deg,#1a0533,#0d2b4e)">Gradient</button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="sidebar-section">
+      <button class="action-btn full" id="undoBtn">↩ Undo</button>
+      <button class="action-btn full" id="redoBtn">↪ Redo</button>
+      <button class="action-btn full danger" id="clearBtn">🗑 Clear Canvas</button>
+      <button class="action-btn full success" id="saveBtn">⬇ Save PNG</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="sidebar-section stats-box">
+      <div class="stat"><span id="strokeCount">0</span><label>Strokes</label></div>
+      <div class="stat"><span id="pointCount">0</span><label>Points</label></div>
+      <div class="stat"><span id="fpsCount">0</span><label>FPS</label></div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CANVAS AREA ===== -->
+  <main id="main">
+    <div id="canvas-wrap">
+      <video id="videoEl" autoplay playsinline muted></video>
+      <canvas id="bgCanvas"></canvas>
+      <canvas id="drawCanvas"></canvas>
+      <canvas id="particleCanvas"></canvas>
+      <canvas id="overlay"></canvas>
+    </div>
+
+    <!-- Status bar -->
+    <div id="statusBar">
+      <div id="status-left">
+        <span id="dot"></span>
+        <span id="statusText">Initialising…</span>
+      </div>
+      <div id="status-right">
+        <span id="gestureLabel"></span>
+        <span id="coordLabel"></span>
+      </div>
+    </div>
+
+    <!-- Gesture hint toast -->
+    <div id="gestureHint"></div>
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
