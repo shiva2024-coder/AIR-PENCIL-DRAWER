@@ -47,6 +47,8 @@ let particles     = [];          // live particle pool
 let rainbowHue    = 0;
 let hintTimeout   = null;
 let cameraStarted = false;
+let canvasInitialized = false;
+let currentStrokeStyle = null;
 
 // FPS tracking
 let frameCount = 0, lastFpsTime = performance.now();
@@ -379,8 +381,18 @@ function onResults(results) {
     setStatus('drawing', isEraser ? 'Erasing 🧹' : `Drawing (${brushMode}) ✏️`);
     drawCursor(x, y, isEraser ? '#FFA726' : col, true);
 
+    if (isDrawing && currentStrokeStyle &&
+        (currentStrokeStyle.color !== currentColor || currentStrokeStyle.size !== currentSize ||
+         currentStrokeStyle.opacity !== currentOpacity || currentStrokeStyle.mode !== brushMode ||
+         currentStrokeStyle.eraser !== isEraser)) {
+      finaliseStroke();
+    }
     if (!isDrawing) {
       isDrawing = true; lastX = x; lastY = y; prevX = x; prevY = y;
+      currentStrokeStyle = {
+        color: currentColor, size: currentSize, opacity: currentOpacity,
+        mode: brushMode, eraser: isEraser
+      };
     }
 
     if (!isEraser) {
@@ -506,18 +518,15 @@ function finaliseStroke() {
     redoStack = [];
     const colors = currentStroke.map(p => p.color);
     strokes.push({
-      color:   currentColor,
+      ...currentStrokeStyle,
       colors:  colors,
-      size:    currentSize,
-      opacity: currentOpacity,
-      mode:    brushMode,
-      eraser:  isEraser,
       points:  currentStroke.map(p => ({ x: p.x, y: p.y }))
     });
     currentStroke = [];
     updateStats();
   }
   isDrawing = false; lastX = null; lastY = null;
+  currentStrokeStyle = null;
 }
 
 function doUndo() {
@@ -559,26 +568,37 @@ function showToast(msg) {
 document.getElementById('startBtn').addEventListener('click', async () => {
   if (cameraStarted) return;
   cameraStarted = true;
+  const errorEl = document.getElementById('startError');
+  errorEl.textContent = '';
 
   splashEl.classList.add('hidden');
   appEl.classList.remove('hidden');
 
   requestAnimationFrame(() => {
     resizeAll();
-    window.addEventListener('resize', resizeAll);
-    animateParticles();
+    if (!canvasInitialized) {
+      canvasInitialized = true;
+      window.addEventListener('resize', resizeAll);
+      animateParticles();
+    }
   });
 
   setStatus('', 'Starting camera…');
 
   try {
+    if (typeof Hands === 'undefined' || typeof Camera === 'undefined') {
+      throw new Error('Hand tracking could not be loaded. Check your internet connection and try again.');
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error('Camera access requires localhost or HTTPS and a supported browser.');
+    }
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: 1280, height: 720, facingMode: 'user' }, audio: false
     });
     video.srcObject = stream;
     await video.play();
 
-    const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+    const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${f}` });
     hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.72, minTrackingConfidence: 0.72 });
     hands.onResults(onResults);
 
@@ -586,16 +606,21 @@ document.getElementById('startBtn').addEventListener('click', async () => {
       onFrame: async () => { await hands.send({ image: video }); },
       width: 1280, height: 720
     });
-    camera.start();
+    await camera.start();
 
     setStatus('active', 'Camera active — show your hand!');
     setTimeout(() => showToast('☝️ Index finger to draw  •  ✌️ Peace to pause'), 1500);
 
   } catch (err) {
+    if (video.srcObject) {
+      video.srcObject.getTracks().forEach(track => track.stop());
+      video.srcObject = null;
+    }
     cameraStarted = false;
     splashEl.classList.remove('hidden');
     appEl.classList.add('hidden');
     setStatus('error', 'Camera error: ' + err.message);
+    errorEl.textContent = 'Camera error: ' + err.message;
   }
 });
 
@@ -698,11 +723,21 @@ document.getElementById('saveBtn').addEventListener('click', () => {
 
 // ── Keyboard shortcuts ─────────────────────────────────────────
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); doUndo(); showToast('↩ Undo'); }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'y') { e.preventDefault(); doRedo(); showToast('↪ Redo'); }
-  if (e.key === 'e' || e.key === 'E') { isEraser = !isEraser; showToast(isEraser ? '🧹 Eraser on' : '✏️ Pen on'); }
-  if (e.key === 'c' || e.key === 'C') {
-    strokes = []; redoStack = [];
+  if (appEl.classList.contains('hidden') || e.altKey) return;
+  const target = e.target;
+  if (target && (target.isContentEditable || target.tagName === 'TEXTAREA' ||
+      target.tagName === 'SELECT' ||
+      (target.tagName === 'INPUT' && target.type !== 'range'))) return;
+  const key = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey) {
+    if (key === 'z' && !e.shiftKey) { e.preventDefault(); finaliseStroke(); doUndo(); showToast('↩ Undo'); }
+    if (key === 'y' || (key === 'z' && e.shiftKey)) { e.preventDefault(); finaliseStroke(); doRedo(); showToast('↪ Redo'); }
+    return;
+  }
+  if (key === 'e') { finaliseStroke(); isEraser = !isEraser; showToast(isEraser ? '🧹 Eraser on' : '✏️ Pen on'); }
+  if (key === 'c') {
+    strokes = []; redoStack = []; currentStroke = [];
+    finaliseStroke();
     dc.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
     updateStats(); showToast('🗑 Cleared');
   }

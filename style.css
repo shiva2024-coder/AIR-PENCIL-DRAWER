@@ -252,3 +252,6 @@ body { font-family: var(--font); background: var(--bg); color: var(--text); }
 /* ===== SCROLLBAR ===== */
 #sidebar::-webkit-scrollbar { width: 4px; }
 #sidebar::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+
+.splash-inner #startError { color: #EF5350; margin: 16px 0 0; }
+.splash-inner #startError:empty { display: none; }

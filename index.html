@@ -16,6 +16,7 @@
     <h1>AI Air Pencil Drawer</h1>
     <p>Draw in the air using your hand — no touch needed</p>
     <button id="startBtn">📷 Start Camera</button>
+    <p id="startError" role="alert"></p>
     <div class="splash-gestures">
       <span>☝️ Index = Draw</span>
       <span>✌️ Peace = Pause</span>
@@ -73,8 +74,8 @@
       <input type="range" id="sizeSlider" min="2" max="40" value="6" class="size-slider"/>
       <div class="size-presets">
         <button class="size-preset" data-size="3">XS</button>
-        <button class="size-preset" data-size="6">S</button>
-        <button class="size-preset active" data-size="10">M</button>
+        <button class="size-preset active" data-size="6">S</button>
+        <button class="size-preset"        data-size="10">M</button>
         <button class="size-preset" data-size="18">L</button>
         <button class="size-preset" data-size="30">XL</button>
       </div>
@@ -143,8 +144,8 @@
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
 <script src="app.js"></script>
 </body>
 </html>
